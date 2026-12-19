@@ -9,15 +9,22 @@ extension AppKitBackend: BackendFeatures.TextViews {
         proposedHeight: Int?,
         environment: EnvironmentValues
     ) -> SIMD2<Int> {
-        let proposedSize = NSSize(
-            width: proposedWidth.map(Double.init) ?? .greatestFiniteMagnitude,
-            height: proposedHeight.map(Double.init) ?? .greatestFiniteMagnitude
-        )
-        let rect = NSString(string: text).boundingRect(
-            with: proposedSize,
-            options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
-            attributes: Self.attributes(forTextIn: environment)
-        )
+        let rect = textSizeCache.size(
+            of: text,
+            proposedWidth: proposedWidth,
+            proposedHeight: proposedHeight,
+            environment: environment
+        ) {
+            let proposedSize = NSSize(
+                width: proposedWidth.map(Double.init) ?? .greatestFiniteMagnitude,
+                height: proposedHeight.map(Double.init) ?? .greatestFiniteMagnitude
+            )
+            return NSString(string: text).boundingRect(
+                with: proposedSize,
+                options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
+                attributes: Self.attributes(forTextIn: environment)
+            )
+        }
 
         var height = rect.size.height
 
@@ -53,7 +60,10 @@ extension AppKitBackend: BackendFeatures.TextViews {
         environment: EnvironmentValues
     ) {
         let field = textView as! NSTextField
-        field.attributedStringValue = Self.attributedString(for: content, in: environment)
+        let attributedString = Self.attributedString(for: content, in: environment)
+        if field.attributedStringValue != attributedString {
+            field.attributedStringValue = attributedString
+        }
         if field.isSelectable && !environment.isTextSelectionEnabled {
             field.abortEditing()
         }

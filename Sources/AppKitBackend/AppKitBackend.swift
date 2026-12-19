@@ -13,6 +13,7 @@ extension App {
 public final class AppKitBackend {
     let appDelegate = NSCustomApplicationDelegate()
     let focusManager = FocusStateManager()
+    let textSizeCache = TextSizeCache()
     var borderedButtonPadding: SIMD2<Int>?
 
     public init() {
